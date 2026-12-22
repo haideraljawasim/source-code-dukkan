@@ -23,7 +23,10 @@ function findDiscount(code: string, catalog: Discount[]): Discount {
 
 function isExpired(discount: Discount, today: Date): boolean {
   if (!discount.expiresAt) return false;
-  return discount.expiresAt < today.toISOString();
+  // expiresAt is the last valid day (inclusive), compared in UTC.
+  // Both sides are "YYYY-MM-DD", so comparing them as text gives date order.
+  const todayUtc = today.toISOString().slice(0, 10);
+  return todayUtc > discount.expiresAt;
 }
 
 /**

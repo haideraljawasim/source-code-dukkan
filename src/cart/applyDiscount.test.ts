@@ -30,11 +30,21 @@ describe("applyDiscounts", () => {
     );
   });
 
-  // ---------------------------------------------------------------
-  // YOUR TESTS: add your three unusual inputs below.
-  // Example ideas: the same code twice, two codes in a different
-  // order, a small cart, or the last day of a code.
-  // ---------------------------------------------------------------
+  it("accepts a code on its last day, up to the final second (UTC)", () => {
+    const lastSecond = new Date("2026-12-31T23:59:59Z");
+    expect(applyDiscounts(200000, ["EID10"], catalog, lastSecond)).toBe(180000);
+  });
+
+  it("rejects a code from the first second of the next day (UTC)", () => {
+    const nextDay = new Date("2027-01-01T00:00:00Z");
+    expect(() => applyDiscounts(200000, ["EID10"], catalog, nextDay)).toThrow(
+      DiscountError
+    );
+    expect(() => applyDiscounts(200000, ["EID10"], catalog, nextDay)).toThrow(
+      /EID10/
+    );
+  });
+
   it.todo("my unusual input 1");
   it.todo("my unusual input 2");
   it.todo("my unusual input 3");
