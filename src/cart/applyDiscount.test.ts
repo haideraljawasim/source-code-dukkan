@@ -85,7 +85,21 @@ describe("applyDiscounts", () => {
     ).toBe(0);
   });
 
-  it.todo("my unusual input 1");
-  it.todo("my unusual input 2");
-  it.todo("my unusual input 3");
+  it("rejects a code when the original cart is below its minimum", () => {
+    // WELCOME needs at least 100000 IQD; the cart is only 20000.
+    expect(() =>
+      applyDiscounts(20000, ["WELCOME"], catalog, midDecember)
+    ).toThrow(DiscountError);
+    expect(() =>
+      applyDiscounts(20000, ["WELCOME"], catalog, midDecember)
+    ).toThrow(/WELCOME/);
+  });
+
+  it("checks the minimum against the original cart, not the discounted total", () => {
+    // 100000 - 10% = 90000 is below 100000, but WELCOME still applies
+    // because its minimum is checked against the original 100000.
+    expect(
+      applyDiscounts(100000, ["EID10", "WELCOME"], catalog, midDecember)
+    ).toBe(65000);
+  });
 });
