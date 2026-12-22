@@ -45,6 +45,28 @@ describe("applyDiscounts", () => {
     );
   });
 
+  it("rejects the same code entered twice", () => {
+    expect(() =>
+      applyDiscounts(200000, ["EID10", "EID10"], catalog, midDecember)
+    ).toThrow(DiscountError);
+    expect(() =>
+      applyDiscounts(200000, ["EID10", "EID10"], catalog, midDecember)
+    ).toThrow(/EID10/);
+  });
+
+  it("rejects the same code entered three times (does not return 145800)", () => {
+    expect(() =>
+      applyDiscounts(200000, ["EID10", "EID10", "EID10"], catalog, midDecember)
+    ).toThrow(DiscountError);
+  });
+
+  it("still combines two different codes", () => {
+    // 200000 - 10% = 180000, then - 25000 = 155000
+    expect(
+      applyDiscounts(200000, ["EID10", "WELCOME"], catalog, midDecember)
+    ).toBe(155000);
+  });
+
   it.todo("my unusual input 1");
   it.todo("my unusual input 2");
   it.todo("my unusual input 3");

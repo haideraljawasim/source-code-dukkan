@@ -40,8 +40,15 @@ export function applyDiscounts(
   today: Date = new Date()
 ): number {
   let total = totalIqd;
+  const seen = new Set<string>();
 
   for (const code of codes) {
+    // Each code may be used at most once per cart (exact string match).
+    if (seen.has(code)) {
+      throw new DiscountError(`Code ${code} was already used in this cart`);
+    }
+    seen.add(code);
+
     const discount = findDiscount(code, catalog);
 
     if (isExpired(discount, today)) {
