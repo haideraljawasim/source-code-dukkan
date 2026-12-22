@@ -67,6 +67,24 @@ describe("applyDiscounts", () => {
     ).toBe(155000);
   });
 
+  // Test-only codes with no minimum cart, so we can push the total below zero.
+  const floorCatalog: Discount[] = [
+    ...catalog,
+    { code: "BIGFIXED", kind: "fixed", value: 25000 },
+    { code: "FIVE", kind: "fixed", value: 5 },
+  ];
+
+  it("floors the total at 0 when a fixed discount is larger than the cart", () => {
+    expect(applyDiscounts(20000, ["BIGFIXED"], floorCatalog, midDecember)).toBe(0);
+  });
+
+  it("returns 0, not -0, when rounding a small negative total", () => {
+    // 5 - 10% = 4.5, then - 5 = -0.5, and Math.round(-0.5) is -0
+    expect(
+      applyDiscounts(5, ["EID10", "FIVE"], floorCatalog, midDecember)
+    ).toBe(0);
+  });
+
   it.todo("my unusual input 1");
   it.todo("my unusual input 2");
   it.todo("my unusual input 3");

@@ -68,5 +68,8 @@ export function applyDiscounts(
     }
   }
 
-  return Math.round(total);
+  // Round once at the end, then never go below zero.
+  // `> 0` also turns -0 (from e.g. Math.round(-0.5)) into a plain 0.
+  const rounded = Math.round(total);
+  return rounded > 0 ? rounded : 0;
 }
